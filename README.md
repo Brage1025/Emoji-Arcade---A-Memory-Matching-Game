@@ -1,6 +1,6 @@
 # 🎮 Emoji Arcade: A Memory Matching Game
 
-![Game Screenshot](game-screenshot.png)
+![Game Screenshot](./Assets/game-screenshot.png)
 
 This softly retro-styled memory matching game inspired by Pair-a-Gone, a mini-game in Super Mario 64 DS. Match emoji pairs in this web game, choose between different difficulties and random themes. Should be accessible and now featuring keyboard-navigations.
 
@@ -146,7 +146,7 @@ Please ensure your contributions maintain:
 
 For issues, questions, or suggestions:
 
-- **GitHub Issues**: [Comming soon]
+- **GitHub Issues**: [https://github.com/Brage1025/Emoji-Arcade---A-Memory-Matching-Game/issues]
 - **Email**: [meb102025@gmail.com]
 - **Documentation**: This README file
 
