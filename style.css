@@ -1,0 +1,964 @@
+/* Why the font here, and also why on top? Cuz the Google Font version of Press Start 2P don't support left and right arrow symbols.. Dunno why. Found a custom one and placed it here just to make sure it sticks to the rest of the styling*/
+@font-face {
+  font-family: PressStart2P;
+  src: url(./Assets/PressStart2P.ttf);
+  font-weight: bold;
+}
+
+/* How I'm used to start my .css-es */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* The color palette, added in root only cuz I wanted to try something else, and perhaps change some colors over without using Ctrl+F*/
+:root {
+  --gb-bg: #0d2d5e;
+  --gb-screen: #8bac0f;
+  --gb-screen-dark: #306230;
+  --gb-border: #0f380f;
+  --gb-button: #1e5b1e;
+  --gb-button-hover: #2a7a2a;
+  --gb-text: #9bbc0f;
+  --gb-text-dark: #0f380f;
+  --gb-highlight: #e0f8d0;
+  --gb-shadow: #1a3a1a;
+  --gb-card-front: #306230;
+  --gb-card-back: #814c81;
+  --gb-victory: #f8d030;
+}
+
+/* The body styling*/
+body {
+  font-family: "PressStart2P", monospace;
+  background-color: var(--gb-bg);
+  color: var(--gb-text);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 20px;
+  background-image: radial-gradient(
+      circle at 20% 30%,
+      rgba(139, 172, 15, 0.1) 0%,
+      transparent 20%
+    ),
+    radial-gradient(
+      circle at 80% 70%,
+      rgba(48, 98, 48, 0.1) 0%,
+      transparent 20%
+    );
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  background-color: var(--gb-border);
+  border: 8px solid var(--gb-border);
+  border-radius: 12px;
+  box-shadow: 0 0 0 4px var(--gb-shadow), 0 8px 32px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--gb-screen) 0%,
+    var(--gb-highlight) 50%,
+    var(--gb-screen) 100%
+  );
+  z-index: 10;
+}
+
+/* The header Style */
+.game-header {
+  background-color: var(--gb-screen-dark);
+  padding: 20px;
+  border-bottom: 4px solid var(--gb-border);
+  text-align: center;
+  position: relative;
+}
+
+/* Messing with the game logo and fallback title*/
+.game-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex: 1;
+  min-width: 300px;
+}
+
+.game-logo {
+  height: 150px;
+  width: auto;
+  image-rendering: pixelated; /* Makes the poor image to look better */
+  filter: drop-shadow(3px 3px 0 var(--gb-shadow))
+    drop-shadow(-1px -1px 0 var(--gb-text-dark));
+  animation: logo-float 3s ease-in-out infinite;
+}
+
+.title-fallback {
+  display: none; /* Should shown if logo fails to load */
+}
+
+/* Show fallback title if logo fails to load. */
+.game-logo:not([src]) + .title-fallback,
+.game-logo[src=""] + .title-fallback,
+.game-logo.error + .title-fallback {
+  display: block;
+}
+
+.game-logo:not([src]) ~ .title-fallback,
+.game-logo[src=""] ~ .title-fallback,
+.game-logo.error ~ .title-fallback {
+  display: block;
+  font-size: 2rem;
+  color: var(--gb-highlight);
+  text-shadow: 3px 3px 0 var(--gb-shadow), -1px -1px 0 var(--gb-text-dark);
+  margin-bottom: 15px;
+  letter-spacing: 1px;
+}
+
+/* Logo animation. Cuz I've dabbeled in animations before*/
+@keyframes logo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Adjusts the header layout for the logo */
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+/* Tries to make the logo more responsive*/
+@media (max-width: 768px) {
+  .game-logo {
+    height: 70px;
+    width: auto;
+  }
+
+  .game-title {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .game-logo {
+    height: 60px;
+    width: auto;
+    min-height: 60px;
+  }
+
+  /* Add mobile padding*/
+  .game-header {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .game-logo {
+    height: 50px;
+    min-height: 60px;
+  }
+}
+
+.game-title {
+  font-size: 2rem;
+  color: var(--gb-highlight);
+  text-shadow: 3px 3px 0 var(--gb-shadow), -1px -1px 0 var(--gb-text-dark);
+  margin-bottom: 15px;
+  letter-spacing: 1px;
+}
+
+.emoji-title {
+  display: inline-block;
+  animation: float 3s ease-in-out infinite;
+  margin: 0 15px;
+}
+
+.subtitle {
+  display: block;
+  font-size: 1rem;
+  color: var(--gb-text);
+  margin-top: 10px;
+  text-shadow: 2px 2px 0 var(--gb-shadow);
+}
+
+/* The game info style */
+.game-info {
+  background-color: var(--gb-screen);
+  padding: 20px;
+  border-bottom: 4px solid var(--gb-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+/* Difficulty styling */
+.difficulty-selector {
+  flex: 1;
+  min-width: 250px;
+}
+
+.difficulty-select {
+  width: 100%;
+  padding: 12px;
+  background-color: var(--gb-screen-dark);
+  color: var(--gb-highlight);
+  border: 3px solid var(--gb-border);
+  border-radius: 6px;
+  font-family: "PressStart2P", monospace;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.difficulty-select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--gb-highlight);
+}
+
+.difficulty-select option {
+  background-color: var(--gb-screen-dark);
+  color: var(--gb-highlight);
+}
+
+.stats-container {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+  flex: 2;
+  justify-content: center;
+}
+
+/* The strat styling */
+.stat {
+  background-color: var(--gb-screen-dark);
+  padding: 15px 20px;
+  border: 3px solid var(--gb-border);
+  border-radius: 6px;
+  min-width: 150px;
+  text-align: center;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--gb-text);
+  margin-bottom: 8px;
+  text-shadow: 1px 1px 0 var(--gb-shadow);
+}
+
+.stat-value {
+  font-size: 1.2rem;
+  color: var(--gb-highlight);
+  text-shadow: 2px 2px 0 var(--gb-shadow);
+}
+
+/* Important styling: The game board */
+.game-board-section {
+  background-color: var(--gb-screen);
+  padding: 30px;
+  min-height: 500px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.game-board {
+  display: grid;
+  gap: 12px;
+  margin: 0 auto;
+  perspective: 1000px;
+}
+
+/* Card styles */
+.card {
+  width: 80px;
+  height: 100px;
+  position: relative;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 8px;
+  user-select: none;
+}
+
+.card-front,
+.card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 3px solid var(--gb-border);
+}
+
+.card-back {
+  background-color: var(--gb-card-back);
+  transform: rotateY(180deg);
+  font-size: 2rem;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
+}
+
+.card-front {
+  background-color: var(--gb-card-front);
+  background-image: linear-gradient(
+      45deg,
+      var(--gb-shadow) 25%,
+      transparent 25%
+    ),
+    linear-gradient(-45deg, var(--gb-shadow) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--gb-shadow) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--gb-shadow) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+}
+
+/* You flip me right round, baby, right round */
+.card.flipped {
+  transform: rotateY(180deg);
+}
+
+.card.matched .card-back::after {
+  content: "✨";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  font-size: 1.2rem;
+  animation: sparkle 1s ease-in-out infinite;
+}
+
+.card:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--gb-highlight);
+}
+
+/* THE GAME CONTROLS*/
+.game-controls {
+  background-color: var(--gb-screen-dark);
+  padding: 20px;
+  border-top: 4px solid var(--gb-border);
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+}
+
+/* My BTN Styles */
+.btn {
+  background-color: var(--gb-button);
+  color: var(--gb-highlight);
+  border: 4px solid var(--gb-border);
+  border-radius: 8px;
+  padding: 15px 25px;
+  font-family: "PressStart2P", monospace;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-shadow: 2px 2px 0 var(--gb-shadow);
+  box-shadow: 0 4px 0 var(--gb-shadow), inset 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+.btn:hover {
+  background-color: var(--gb-button-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--gb-shadow), inset 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 3px 0 var(--gb-shadow), inset 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+.btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--gb-highlight), 0 4px 0 var(--gb-shadow);
+}
+
+.btn-icon {
+  font-size: 1.2rem;
+}
+
+/* The Victory Message! */
+.victory-message {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(15, 56, 15, 0.95);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+/* The Victory buttons container */
+.victory-buttons {
+  display: flex;
+  gap: 20px;
+  margin-top: 30px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.score-info-btn {
+  background-color: var(--gb-screen-dark);
+}
+
+.score-info-btn:hover {
+  background-color: var(--gb-button-hover);
+}
+
+/* My Modal Style for the Score */
+.score-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(15, 56, 15, 0.9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 200;
+  padding: 20px;
+}
+
+.modal-content {
+  background-color: var(--gb-bg);
+  border: 8px solid var(--gb-screen);
+  border-radius: 12px;
+  padding: 30px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 100vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 0 0 4px var(--gb-shadow), 0 8px 32px rgba(0, 0, 0, 0.5);
+  animation: modal-appear 0.3s ease-out;
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: none;
+  border: none;
+  color: var(--gb-highlight);
+  font-size: 2.5rem;
+  cursor: pointer;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.modal-close-btn:hover {
+  background-color: var(--gb-screen-dark);
+  transform: scale(1.1);
+}
+
+.modal-close-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--gb-highlight);
+}
+
+.modal-title {
+  font-size: 1.8rem;
+  color: var(--gb-highlight);
+  text-shadow: 2px 2px 0 var(--gb-shadow);
+  margin-bottom: 20px;
+  text-align: center;
+  padding-right: 40px;
+}
+
+.modal-body {
+  color: var(--gb-text);
+  line-height: 1.6;
+}
+
+.score-factors {
+  margin: 15px 0;
+  padding-left: 20px;
+}
+
+.score-factors li {
+  margin-bottom: 8px;
+}
+
+.score-factors ul {
+  margin-top: 8px;
+  padding-left: 20px;
+  color: var(--gb-highlight);
+}
+
+.score-formula {
+  background-color: var(--gb-screen-dark);
+  color: var(--gb-highlight);
+  padding: 15px;
+  border-radius: 8px;
+  border: 2px solid var(--gb-border);
+  margin: 20px 0;
+  text-align: center;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.9rem;
+}
+
+.score-example {
+  background-color: rgba(48, 98, 48, 0.3);
+  padding: 15px;
+  border-radius: 8px;
+  border: 2px dashed var(--gb-border);
+  margin: 20px 0;
+}
+
+.score-example h3 {
+  color: var(--gb-highlight);
+  margin-bottom: 10px;
+  font-size: 1rem;
+}
+
+.score-example p {
+  margin: 5px 0;
+}
+
+.score-tip {
+  color: var(--gb-victory);
+  font-size: 0.9rem;
+  margin-top: 20px;
+  padding: 10px;
+  background-color: rgba(248, 208, 48, 0.1);
+  border-radius: 6px;
+  text-align: center;
+}
+
+/* Animation for the modal */
+@keyframes modal-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Modals gotta' be responsive as well, ya' know! */
+@media (max-width: 768px) {
+  .victory-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .modal-content {
+    padding: 20px;
+  }
+
+  .modal-title {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-content {
+    padding: 15px;
+  }
+
+  .modal-title {
+    font-size: 1.3rem;
+  }
+
+  .score-formula {
+    font-size: 0.8rem;
+  }
+}
+
+.victory-content {
+  background-color: var(--gb-screen);
+  border: 8px solid var(--gb-border);
+  border-radius: 12px;
+  padding: 40px;
+  text-align: center;
+  max-width: 600px;
+  box-shadow: 0 0 0 4px var(--gb-shadow), 0 8px 32px rgba(0, 0, 0, 0.5);
+  animation: victory-appear 0.5s ease-out;
+}
+
+.victory-title {
+  font-size: 2rem;
+  color: var(--gb-victory);
+  text-shadow: 4px 4px 0 var(--gb-shadow), -1px -1px 0 var(--gb-text-dark);
+  margin-bottom: 30px;
+  animation: victory-bounce 1s ease-in-out infinite;
+}
+
+.victory-text {
+  font-size: 1rem;
+  color: var(--gb-highlight);
+  margin-bottom: 20px;
+  line-height: 1.8;
+}
+
+.victory-stats {
+  background-color: var(--gb-screen-dark);
+  padding: 20px;
+  border-radius: 8px;
+  margin: 25px 0;
+  border: 3px solid var(--gb-border);
+}
+
+.victory-stats p {
+  font-size: 1.4rem;
+  color: var(--gb-victory);
+  text-shadow: 2px 2px 0 var(--gb-shadow);
+}
+
+/* My footer style */
+.game-footer {
+  background-color: var(--gb-screen-dark);
+  padding: 20px;
+  border-top: 4px solid var(--gb-border);
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--gb-text);
+}
+
+.footer-text {
+  margin-bottom: 15px;
+  line-height: 1.8;
+}
+
+.keyboard-hint {
+  display: block;
+  margin-top: 10px;
+  color: var(--gb-highlight);
+}
+
+kbd {
+  background-color: var(--gb-border);
+  color: var(--gb-highlight);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 2px solid var(--gb-shadow);
+  font-family: "PressStart2P", monospace;
+  font-size: 0.6rem;
+}
+
+.footer-credit {
+  color: var(--gb-highlight);
+  text-shadow: 1px 1px 0 var(--gb-shadow);
+  font-size: 0.8rem;
+}
+
+/* Haha! Ass, lmao xD */
+.footer-ass {
+  color: var(--gb-highlight);
+}
+.footer-ass:hover,
+.footer-ass:focus {
+  color: var(--gb-victory) !important;
+}
+/* !important tag is very useful, btw */
+
+.footer-ass:visited {
+  color: rgb(198, 198, 198) !important;
+}
+
+.footer-ass:visited:hover {
+  color: var(--gb-victory) !important;
+}
+
+/* Helpful utility */
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* More animations!! (If you didn't find them before they should be here.) */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes sparkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes victory-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes victory-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Messing with the responsiveness */
+@media (max-width: 768px) {
+  .game-title {
+    font-size: 1.5rem;
+  }
+
+  .subtitle {
+    font-size: 0.8rem;
+  }
+
+  .game-info {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .difficulty-selector {
+    min-width: 100%;
+  }
+
+  .stats-container {
+    width: 100%;
+    justify-content: space-around;
+  }
+
+  .stat {
+    min-width: 120px;
+    padding: 10px 15px;
+  }
+
+  .card {
+    width: 70px;
+    height: 90px;
+  }
+
+  .btn {
+    padding: 12px 20px;
+    font-size: 0.8rem;
+  }
+
+  .victory-title {
+    font-size: 2rem;
+  }
+
+  .victory-content {
+    padding: 30px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 10px;
+  }
+
+  .card {
+    width: 60px;
+    height: 80px;
+  }
+
+  .game-board {
+    gap: 8px;
+  }
+
+  .stats-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .stat {
+    width: 100%;
+    max-width: 200px;
+  }
+
+  .game-controls {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .btn {
+    width: 100%;
+    max-width: 250px;
+    justify-content: center;
+  }
+}
+
+/* Style: The Difficulty Grid Sizes */
+.game-board.easy {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.game-board.medium {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.game-board.hard {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+@media (max-width: 768px) {
+  .game-board.hard {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .game-board.easy,
+  .game-board.medium,
+  .game-board.hard {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Different theme display style */
+.theme-display {
+  background-color: var(--gb-screen-dark);
+  border: 3px solid var(--gb-border);
+  border-radius: 8px;
+  padding: 10px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+  animation: theme-appear 0.5s ease-out;
+}
+
+.theme-icon {
+  font-size: 1.5rem;
+  animation: theme-pulse 2s ease-in-out infinite;
+}
+
+.theme-text {
+  font-size: 0.9rem;
+  color: var(--gb-highlight);
+  text-shadow: 1px 1px 0 var(--gb-shadow);
+  font-weight: bold;
+}
+
+/* Fixing the game header*/
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.game-title {
+  flex: 1;
+  min-width: 300px;
+}
+
+.new-game-btn {
+  margin-left: auto;
+}
+
+/* Whops.. More animantions (for themes now) */
+@keyframes theme-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes theme-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Final adjustment of the responsive desing */
+@media (max-width: 768px) {
+  .game-header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .theme-display {
+    margin: 10px auto 0;
+    order: 3;
+  }
+
+  .new-game-btn {
+    margin: 10px auto 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .theme-display {
+    width: 100%;
+    justify-content: center;
+  }
+}

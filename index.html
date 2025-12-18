@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Emoji Arcade: A Memory Matching Game</title>
+    <script src="game.js" defer></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="game-header">
+        <div class="game-title">
+          <img src="./Assets/Emoji-Arcade-Logo.png" class="game-logo" />
+          <!-- Logo made by an AI but not ChatGTP.. I can't draw, nor have I the time to try. Srry.. -->
+          <div class="title-fallback">
+            <span class="emoji-title">🎮</span>
+            Emoji Arcade:
+            <span class="subtitle">A Memory Matching Game</span>
+          </div>
+        </div>
+        <!-- Trying to use aria-labels where they should, but could probably have used them more.. I dunno. -->
+        <button
+          class="btn new-game-btn"
+          id="new-game-btn"
+          aria-label="Start a new game"
+        >
+          <span class="btn-icon">🔄</span>
+          New Round
+        </button>
+      </header>
+      <!-- I'm trying, again, to not over do the usage of Divs.. Also i used btn instead of button several places. My bad.-->
+      <main class="game-main">
+        <section class="game-info">
+          <div class="difficulty-selector">
+            <label for="difficulty-select" class="sr-only"
+              >Select game difficulty</label
+            >
+            <select id="difficulty-select" class="difficulty-select">
+              <option value="easy">Easy (6 pairs)</option>
+              <option value="medium" selected>Medium (8 pairs)</option>
+              <option value="hard">Hard (10 pairs)</option>
+            </select>
+          </div>
+          <!-- All games should have a stat block/list/container somewhere.-->
+          <div class="stats-container">
+            <div class="stat">
+              <span class="stat-label">Moves:</span>
+              <span class="stat-value" id="moves-counter">0</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Matches:</span>
+              <span class="stat-value" id="matches-counter">0 / 8</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Time:</span>
+              <span class="stat-value" id="timer">0s</span>
+            </div>
+          </div>
+        </section>
+        <!-- Perhaps the game board would be handy to add here: -->
+        <section class="game-board-section">
+          <div
+            class="game-board"
+            id="game-board"
+            role="grid"
+            aria-label="Memory game cards"
+          >
+            <!-- The game(cards etc.) should be made in JavaScript so.. Pretty empty here -->
+          </div>
+        </section>
+        <!-- Hint and the timer pause went here. Was thinking of adding some buttons to move around on the game board, but adding Arrow keys was a big enough problem so.. -->
+        <section class="game-controls">
+          <button
+            class="btn hint-btn"
+            id="hint-btn"
+            aria-label="Get a hint (show all cards briefly)"
+          >
+            <span class="btn-icon">💡</span>
+            Hint
+          </button>
+          <button
+            class="btn pause-btn"
+            id="pause-btn"
+            aria-label="Pause the game timer"
+          >
+            <span class="btn-icon">⏸️</span>
+            Pause
+          </button>
+        </section>
+        <!-- I've hidden the Victory message here.. Also since this is a game where we use emojis.. I've used WAY more emojies all over the site than I'd normally do.-->
+        <section
+          class="victory-message hidden"
+          id="victory-message"
+          role="alert"
+          aria-live="polite"
+        >
+          <div class="victory-content">
+            <h2 class="victory-title">🎉 Victory! 🎉</h2>
+            <p class="victory-text">
+              You matched all pairs in <span id="final-moves">0</span> moves and
+              <span id="final-time">0s</span>!
+            </p>
+            <div class="victory-stats">
+              <p>Your score: <span id="final-score">0</span> points</p>
+            </div>
+            <div class="victory-buttons">
+              <button class="btn play-again-btn" id="play-again-btn">
+                <span class="btn-icon">🔄</span>
+                Play Again
+              </button>
+              <button class="btn score-info-btn" id="score-info-btn">
+                <span class="btn-icon">📊</span>
+                How is the score calculated?
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- The modal for the score calculations. Tried to add it in the same way as the Victory message above first, but ran into several issues. Solved it by googling for other ways to make "windows"..-->
+        <div class="score-modal hidden" id="score-modal">
+          <div class="modal-content">
+            <button
+              class="modal-close-btn"
+              id="modal-close-btn"
+              aria-label="Close score explanation"
+            >
+              ×
+            </button>
+            <h2 class="modal-title">📊 How is it calculated?</h2>
+            <div class="modal-body">
+              <p>Your final score is calculated like this:</p>
+              <ul class="score-factors">
+                <li>
+                  <strong>Your Time:</strong> 300 minus your final time in
+                  seconds.
+                </li>
+                <li>
+                  <strong>Move Score:</strong> 100 minus how many moves you've
+                  made.
+                </li>
+                <li>
+                  <strong>The Difficulty:</strong>
+                  <ul>
+                    <li>Easy: Multiplies the score with 1</li>
+                    <li>Medium: Multiplies the score with 1.5</li>
+                    <li>Hard: Multiplies the score with 2</li>
+                  </ul>
+                </li>
+              </ul>
+              <p class="score-formula">
+                <strong>Behind the curtains:</strong><br />
+                Final Score = (Your Time + Move Score) × The Difficulty Level
+              </p>
+              <div class="score-example">
+                <h3>Example of a Medium game:</h3>
+                <p>Time: 45 seconds (300 - 45s = 255)</p>
+                <p>Move Score: 22 moves (100 - 22 = 78)</p>
+                <p>
+                  Final Score: (255 + 78) × 1.5 = <strong>500 points</strong>
+                </p>
+              </div>
+              <p class="score-tip">
+                💡 <strong>Tip:</strong> Finishing a game faster with fewer
+                moves gives you a higher score!
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+      <!-- I found out that kbd tags are a thing.. So I used them here. Can also be styled as kbd, so that was handy. I leared something :clap: -->
+      <footer class="game-footer">
+        <p class="footer-text">
+          Created by
+          <a href="https://github.com/Brage1025" class="footer-ass">
+            Brage1025</a
+          >. Special thanks to
+          <a href="https://github.com/camilla-vikne" class="footer-ass"
+            >Camilla Vikne</a
+          >
+          for all the support!
+          <span class="keyboard-hint"
+            >Use <kbd>Tab</kbd> or <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd>
+            <kbd>→</kbd> to navigate and <kbd>Enter</kbd> or <kbd>Space</kbd> to
+            flip cards.</span
+          >
+          <!-- kbd rules! ALMOST as good as Divs -->
+        </p>
+        <p class="footer-credit">Emoji Arcade: A Memory Matching Game © 2025</p>
+      </footer>
+    </div>
+  </body>
+</html>
+<!-- THE END-->
